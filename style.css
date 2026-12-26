@@ -281,3 +281,58 @@ button,input,select{font:inherit}button{min-width:0;max-width:100%}
 @media(max-width:900px){.dashboard-grid,.savings-grid{grid-template-columns:minmax(0,1fr)}.main{padding-left:24px;padding-right:24px}}
 @media(max-width:700px){.main{margin-left:0;padding:0 14px 20px}.topbar{gap:9px}.top-brand{display:block}.menu-toggle{display:flex;flex:0 0 36px}.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stat-card{padding:13px 10px}.stat-card strong{font-size:clamp(17px,5vw,24px)}.stat-label,.stat-sub{font-size:9px}.calendar-panel,.day-panel,.simple-panel{padding:15px}.calendar-grid,.weekdays{gap:3px}.calendar-cell{border-radius:8px}.calendar-legend{flex-wrap:wrap}.shift-type-form,.shift-form{grid-template-columns:minmax(0,1fr)}.quick-add,.timed-add{display:flex}.timed-add .time-field{flex:1 1 115px}}
 @media(max-width:390px){.stats-grid{grid-template-columns:minmax(0,1fr)}.stat-card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px}.stat-card strong{grid-column:2;grid-row:1/span 2;margin:0}.stat-sub{grid-column:1}.top-date{font-size:10px}}
+
+
+/* FIX: поле времени и кнопка добавления не должны перекрывать друг друга */
+.timed-add{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) minmax(88px,104px) 42px !important;
+  align-items:end;
+  gap:8px !important;
+  width:100%;
+  max-width:100%;
+}
+.timed-add>input[type="text"]{
+  display:block;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100%;
+  flex:none !important;
+}
+.timed-add>.time-field{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  width:100%;
+  min-width:0 !important;
+  max-width:100%;
+  flex:none !important;
+}
+.timed-add>.time-field input[type="time"]{
+  display:block;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100%;
+  height:44px;
+  padding:0 6px;
+  box-sizing:border-box;
+  font-size:12px;
+}
+.timed-add>button[type="submit"]{
+  display:grid;
+  place-items:center;
+  width:42px;
+  min-width:42px;
+  max-width:42px;
+  height:44px;
+  margin:0;
+  padding:0;
+  position:static;
+  flex:none !important;
+}
+@media(max-width:390px){
+  .timed-add{
+    grid-template-columns:minmax(0,1fr) minmax(82px,96px) 40px !important;
+    gap:6px !important;
+  }
+  .timed-add>button[type="submit"]{width:40px;min-width:40px;max-width:40px}
+}
