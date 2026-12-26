@@ -1,5 +1,5 @@
 const CORS = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://masqx.github.io",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
   "Content-Type": "application/json; charset=utf-8"
@@ -28,7 +28,9 @@ const tools = [
 
 export default {
  async fetch(request, env) {
-  if (request.method === "OPTIONS") return new Response(null,{headers:CORS});
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== "https://masqx.github.io") return new Response("Forbidden",{status:403});
+  if (request.method === "OPTIONS") return new Response(null,{headers:{...CORS,"Access-Control-Allow-Headers":"Content-Type"}});
   if (request.method !== "POST") return new Response(JSON.stringify({error:"Use POST"}),{status:405,headers:CORS});
   if (!env.YANDEX_API_KEY || !env.YANDEX_FOLDER_ID) return new Response(JSON.stringify({error:"На сервере не настроены Yandex API secrets."}),{status:500,headers:CORS});
   try {
