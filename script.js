@@ -43,7 +43,7 @@ $("#chatForm").addEventListener("submit",async e=>{
    }
   }
   // Резервный разбор смены, если сервер вернул только текстовый ответ.
-  if(/\bсмена\b/i.test(text)){
+  if(/смена/i.test(text)){
    const m=text.match(/с\s*(\d{1,2})(?::(\d{2}))?\s*(?:до|[-–—])\s*(\d{1,2})(?::(\d{2}))?/i);
    if(m){
     let shiftDate=new Date(today);
