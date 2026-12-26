@@ -336,3 +336,22 @@ button,input,select{font:inherit}button{min-width:0;max-width:100%}
   }
   .timed-add>button[type="submit"]{width:40px;min-width:40px;max-width:40px}
 }
+
+.chat-panel{display:flex;flex-direction:column;height:min(72vh,760px);min-height:440px;padding:0;overflow:hidden}
+.chat-status{display:flex;align-items:center;gap:9px;padding:17px 20px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink)}
+.chat-status-dot{width:8px;height:8px;border-radius:50%;background:#65b887}
+.chat-messages{display:flex;flex:1;flex-direction:column;gap:13px;padding:20px;overflow-y:auto;min-height:0}
+.chat-message{display:flex;width:100%}.chat-message.user{justify-content:flex-end}
+.message-bubble{max-width:min(82%,560px);padding:12px 15px;border-radius:17px;background:#fff2f7;color:var(--ink);font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.chat-message.user .message-bubble{background:#e58caf;color:white;border-bottom-right-radius:5px}
+.chat-message.assistant .message-bubble{border-bottom-left-radius:5px}
+.chat-compose{display:flex;align-items:flex-end;gap:10px;padding:14px;border-top:1px solid var(--line);background:#fff}
+.chat-compose textarea{flex:1;min-width:0;max-height:130px;resize:vertical;border:1px solid var(--line);border-radius:16px;padding:13px 15px;font:inherit;font-size:14px;outline:none}
+.chat-compose textarea:focus{border-color:var(--pink)}
+.chat-compose button{flex:0 0 44px;width:44px;height:44px;border:0;border-radius:50%;background:var(--pink);color:#fff;font-size:23px;font-weight:700;cursor:pointer}
+.assistant-shortcut{width:100%;margin-top:16px}
+.day-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);min-width:0}
+.day-item-dot{width:8px;height:8px;border-radius:50%;background:#e58caf;flex:none}.day-item-dot.shift{background:#70b98e}
+.day-item-copy{display:grid;gap:4px;flex:1;min-width:0}.day-item-copy strong{font-size:13px;overflow-wrap:anywhere}.day-item-copy small{font-size:11px;color:#a994a0}
+.day-item button{border:0;background:transparent;color:#b9a6b0;font-size:20px;cursor:pointer}
+@media(max-width:700px){.chat-panel{height:calc(100dvh - 150px);min-height:360px}.chat-messages{padding:14px}.message-bubble{max-width:90%}.chat-compose{padding:10px}}
