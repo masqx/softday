@@ -43,7 +43,7 @@ $("#chatForm").addEventListener("submit",async e=>{
    }
   }
   // Резервный разбор смены, если сервер вернул только текстовый ответ.
-  if(!changed && /\bсмена\b/i.test(text)){
+  if(/\bсмена\b/i.test(text)){
    const m=text.match(/с\s*(\d{1,2})(?::(\d{2}))?\s*(?:до|[-–—])\s*(\d{1,2})(?::(\d{2}))?/i);
    if(m){
     let shiftDate=new Date(today);
@@ -59,8 +59,9 @@ $("#chatForm").addEventListener("submit",async e=>{
     const endTime=String(m[3]).padStart(2,"0")+":"+(m[4]||"00");
     const startMinutes=Number(m[1])*60+Number(m[2]||0),endMinutes=Number(m[3])*60+Number(m[4]||0);
     const hours=Math.max(0,(endMinutes-startMinutes)/60);
-    data.shifts.push({id:Date.now()+Math.random(),name:"Рабочая смена",date:iso(shiftDate),startTime,endTime,hours,rate:200,pay:Math.round(hours*200)});
-    changed=true;
+    const shiftISO=iso(shiftDate);
+    const alreadyAdded=data.shifts.some(s=>s.date===shiftISO&&s.startTime===startTime&&s.endTime===endTime);
+    if(!alreadyAdded){data.shifts.push({id:Date.now()+Math.random(),name:"Рабочая смена",date:shiftISO,startTime,endTime,hours,rate:200,pay:Math.round(hours*200)});changed=true;}
    }
   }
   if(changed){persist();renderAll();message("Готово, изменения внесены в календарь.","assistant")}
