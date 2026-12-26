@@ -18,7 +18,7 @@ $("#chatForm").addEventListener("submit",async e=>{
  $("#chatInput").value="";message(text,"user");
  const send=$("#chatForm button[type=submit]");send.disabled=true;send.textContent="…";
  try{
-  const response=await fetch("https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,history:chatHistory.slice(-12),today:iso(today),selectedDate,events:[...data.tasks.map(t=>({id:t.id,type:t.type||"task",title:t.text,date:t.date,time:t.time||null})),...data.shifts.map(s=>({id:s.id,type:"shift",title:s.name,date:s.date,time:s.startTime||null}))]})});
+  const response=await fetch("https://softday.mashakomkova2010.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,history:chatHistory.slice(-12),today:iso(today),selectedDate,events:[...data.tasks.map(t=>({id:t.id,type:t.type||"task",title:t.text,date:t.date,time:t.time||null})),...data.shifts.map(s=>({id:s.id,type:"shift",title:s.name,date:s.date,time:s.startTime||null}))]})});
   const result=await response.json();if(!response.ok)throw new Error(result.error||"Ошибка сервера");
   chatHistory.push({role:"user",content:text},{role:"assistant",content:result.reply||"Готово."});
   let changed=false;
