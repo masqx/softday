@@ -18,17 +18,32 @@ $("#chatForm").addEventListener("submit",async e=>{
  $("#chatInput").value="";message(text,"user");
  const send=$("#chatForm button[type=submit]");send.disabled=true;send.textContent="…";
  try{
-  const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,history:chatHistory.slice(-12),today:iso(today),selectedDate,events:[...data.tasks.map(t=>({id:t.id,type:t.type||"task",title:t.text,date:t.date,time:t.time||null})),...data.shifts.map(s=>({id:s.id,type:"shift",title:s.name,date:s.date,time:s.startTime||null}))]})});
+  const response=await fetch("https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,history:chatHistory.slice(-12),today:iso(today),selectedDate,events:[...data.tasks.map(t=>({id:t.id,type:t.type||"task",title:t.text,date:t.date,time:t.time||null})),...data.shifts.map(s=>({id:s.id,type:"shift",title:s.name,date:s.date,time:s.startTime||null}))]})});
   const result=await response.json();if(!response.ok)throw new Error(result.error||"Ошибка сервера");
   chatHistory.push({role:"user",content:text},{role:"assistant",content:result.reply||"Готово."});
+  let changed=false;
   for(const action of (result.actions||[])){
-   if(action.type==="add_task"){data.tasks.push({id:Date.now()+Math.random(),text:action.title,date:action.date,time:action.time||"",type:action.category==="school"?"school":"task",done:false})}
-   if(action.type==="add_shift"){const hours=Number(action.hours)||5,rate=200;data.shifts.push({id:Date.now()+Math.random(),name:action.title||"Рабочая смена",date:action.date,startTime:action.start_time||"",hours,rate,pay:Math.round(hours*rate)})}
-   if(action.type==="delete_task")data.tasks=data.tasks.filter(x=>String(x.id)!==String(action.id));
-   if(action.type==="delete_shift")data.shifts=data.shifts.filter(x=>String(x.id)!==String(action.id));
+   if(action.type==="add_event"){
+    data.tasks.push({id:Date.now()+Math.random(),text:action.title,date:action.date,time:action.time||"",type:action.category==="school"?"school":"task",note:action.note||"",done:false});changed=true;
+   }
+   if(action.type==="add_shift"){
+    const [sh,sm]=String(action.start_time||"").split(":").map(Number),[eh,em]=String(action.end_time||"").split(":").map(Number);
+    const hours=Math.max(0,((eh*60+em)-(sh*60+sm))/60),rate=200;
+    data.shifts.push({id:Date.now()+Math.random(),name:action.title||"Рабочая смена",date:action.date,startTime:action.start_time||"",endTime:action.end_time||"",hours,rate,pay:Math.round(hours*rate)});changed=true;
+   }
+   if(action.type==="delete_event"){
+    if(action.kind==="shift")data.shifts=data.shifts.filter(x=>String(x.id)!==String(action.id));
+    else data.tasks=data.tasks.filter(x=>String(x.id)!==String(action.id));
+    changed=true;
+   }
+   if(action.type==="update_event"){
+    const list=action.kind==="shift"?data.shifts:data.tasks;
+    const item=list.find(x=>String(x.id)===String(action.id));
+    if(item){if(action.title)item[action.kind==="shift"?"name":"text"]=action.title;if(action.date)item.date=action.date;if(action.time!==undefined)item[action.kind==="shift"?"startTime":"time"]=action.time;if(action.end_time&&action.kind==="shift"){item.endTime=action.end_time;const [a,b]=[item.startTime,item.endTime].map(t=>{const [h,m]=String(t).split(":").map(Number);return h*60+m});item.hours=Math.max(0,(b-a)/60);item.pay=Math.round(item.hours*(item.rate||200));}changed=true;}
+   }
   }
-  if((result.actions||[]).length){persist();renderAll()}
-  message(result.reply||"Готово.","assistant");
+  if(changed){persist();renderAll();message("Готово, изменения внесены в календарь.","assistant")}
+  else message(result.reply||"Готово.","assistant");
  }catch(err){message("Не удалось связаться с ИИ: "+err.message,"assistant")}
  finally{send.disabled=false;send.textContent="↑"}
 });
