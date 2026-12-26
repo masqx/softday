@@ -42,6 +42,27 @@ $("#chatForm").addEventListener("submit",async e=>{
     if(item){if(action.title)item[action.kind==="shift"?"name":"text"]=action.title;if(action.date)item.date=action.date;if(action.time!==undefined)item[action.kind==="shift"?"startTime":"time"]=action.time;if(action.end_time&&action.kind==="shift"){item.endTime=action.end_time;const [a,b]=[item.startTime,item.endTime].map(t=>{const [h,m]=String(t).split(":").map(Number);return h*60+m});item.hours=Math.max(0,(b-a)/60);item.pay=Math.round(item.hours*(item.rate||200));}changed=true;}
    }
   }
+  // Локальное выполнение простых команд переименования смены.
+  const renameMatch=text.match(/(?:переименуй|переименовать|назови|измени название)\\s+(?:эту\\s+|мою\\s+)?(?:рабочую\\s+)?смену\\s+(?:на\\s+)?(.+?)\\s*$/i)
+    || text.match(/(?:смену|смена)\\s+(?:переименуй|назови)\\s+(?:в|на)\\s+(.+?)\\s*$/i);
+  if(renameMatch){
+    const newName=renameMatch[1].replace(/[.!?]+$/,"").trim();
+    if(newName){
+      let targetDate=new Date(selectedDate+"T00:00:00");
+      if(/завтра/i.test(text))targetDate=new Date(today.getTime()+86400000);
+      else if(/послезавтра/i.test(text))targetDate=new Date(today.getTime()+2*86400000);
+      else{
+        const dayMap={"воскресенье":0,"понедельник":1,"вторник":2,"среду":3,"среда":3,"четверг":4,"пятницу":5,"пятница":5,"субботу":6,"суббота":6};
+        const dayName=Object.keys(dayMap).find(day=>text.toLocaleLowerCase("ru-RU").includes(day));
+        if(dayName){const delta=(dayMap[dayName]-today.getDay()+7)%7||7;targetDate=new Date(today);targetDate.setDate(today.getDate()+delta);}
+      }
+      const targetISO=iso(targetDate);
+      let targetShift=data.shifts.find(s=>s.date===targetISO);
+      if(!targetShift && data.shifts.length===1)targetShift=data.shifts[0];
+      if(targetShift){targetShift.name=newName;changed=true;}
+      else message("Не нашёл смену на выбранную дату. Открой её день в календаре и повтори команду, например: «Переименуй смену на Саша кофешоп».","assistant");
+    }
+  }
   // Резервный разбор смены, если сервер вернул только текстовый ответ.
   if(/смена/i.test(text)){
    const m=text.match(/с\s*(\d{1,2})(?::(\d{2}))?\s*(?:до|[-–—])\s*(\d{1,2})(?::(\d{2}))?/i);
