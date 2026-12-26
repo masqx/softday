@@ -18,18 +18,19 @@ $("#chatForm").addEventListener("submit",async e=>{
  $("#chatInput").value="";message(text,"user");
  const send=$("#chatForm button[type=submit]");send.disabled=true;send.textContent="…";
  try{
-  const response=await fetch("https://softday.mashakomkova2010.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,history:chatHistory.slice(-12),today:iso(today),selectedDate,events:[...data.tasks.map(t=>({id:t.id,type:t.type||"task",title:t.text,date:t.date,time:t.time||null})),...data.shifts.map(s=>({id:s.id,type:"shift",title:s.name,date:s.date,time:s.startTime||null}))]})});
+  const response=await fetch("https://softday.mashakomkova2010.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,history:chatHistory.slice(-12),today:iso(today),selectedDate,events:[...data.tasks.map(t=>({id:t.id,type:t.type||"task",title:t.text,date:t.date,time:t.time||null,note:t.note||"",done:!!t.done})),...data.shifts.map(s=>({id:s.id,type:"shift",title:s.name,date:s.date,time:s.startTime||null,end_time:s.endTime||null,hours:s.hours||0,rate:s.rate||200,pay:s.pay||0}))],goal:data.goal})});
   const result=await response.json();if(!response.ok)throw new Error(result.error||"Ошибка сервера");
   chatHistory.push({role:"user",content:text},{role:"assistant",content:result.reply||"Готово."});
   let changed=false;
   for(const action of (result.actions||[])){
    if(action.type==="add_event"){
-    data.tasks.push({id:Date.now()+Math.random(),text:action.title,date:action.date,time:action.time||"",type:action.category==="school"?"school":"task",note:action.note||"",done:false});changed=true;
+    data.tasks.push({id:Date.now()+Math.random(),text:action.title||"Новое событие",date:action.date||selectedDate,time:action.time||"",type:action.category==="school"?"school":"task",note:action.note||"",done:false});changed=true;
    }
    if(action.type==="add_shift"){
-    const [sh,sm]=String(action.start_time||"").split(":").map(Number),[eh,em]=String(action.end_time||"").split(":").map(Number);
-    const hours=Math.max(0,((eh*60+em)-(sh*60+sm))/60),rate=200;
-    data.shifts.push({id:Date.now()+Math.random(),name:action.title||"Рабочая смена",date:action.date,startTime:action.start_time||"",endTime:action.end_time||"",hours,rate,pay:Math.round(hours*rate)});changed=true;
+    const startTime=action.start_time||"09:00",endTime=action.end_time||"18:00";
+    const mins=t=>{const [h,m]=String(t).split(":").map(Number);return h*60+(m||0)};
+    const hours=Math.max(0,(mins(endTime)-mins(startTime))/60),rate=Number(action.rate)||200;
+    data.shifts.push({id:Date.now()+Math.random(),name:action.title||"Рабочая смена",date:action.date||selectedDate,startTime,endTime,hours,rate,pay:Math.round(hours*rate)});changed=true;
    }
    if(action.type==="delete_event"){
     if(action.kind==="shift")data.shifts=data.shifts.filter(x=>String(x.id)!==String(action.id));
@@ -39,50 +40,28 @@ $("#chatForm").addEventListener("submit",async e=>{
    if(action.type==="update_event"){
     const list=action.kind==="shift"?data.shifts:data.tasks;
     const item=list.find(x=>String(x.id)===String(action.id));
-    if(item){if(action.title)item[action.kind==="shift"?"name":"text"]=action.title;if(action.date)item.date=action.date;if(action.time!==undefined)item[action.kind==="shift"?"startTime":"time"]=action.time;if(action.end_time&&action.kind==="shift"){item.endTime=action.end_time;const [a,b]=[item.startTime,item.endTime].map(t=>{const [h,m]=String(t).split(":").map(Number);return h*60+m});item.hours=Math.max(0,(b-a)/60);item.pay=Math.round(item.hours*(item.rate||200));}changed=true;}
+    if(item){
+     if(action.title!==undefined&&action.title)item[action.kind==="shift"?"name":"text"]=action.title;
+     if(action.date)item.date=action.date;
+     if(action.time!==undefined)item[action.kind==="shift"?"startTime":"time"]=action.time;
+     if(action.kind==="shift"&&action.end_time){
+      item.endTime=action.end_time;
+      const mins=t=>{const [h,m]=String(t||"00:00").split(":").map(Number);return h*60+(m||0)};
+      item.hours=Math.max(0,(mins(item.endTime)-mins(item.startTime))/60);item.pay=Math.round(item.hours*(item.rate||200));
+     }
+     changed=true;
+    }
    }
-  }
-  // Локальное выполнение простых команд переименования смены.
-  const renameMatch=text.match(/(?:переименуй|переименовать|назови|измени название)\\s+(?:эту\\s+|мою\\s+)?(?:рабочую\\s+)?смену\\s+(?:на\\s+)?(.+?)\\s*$/i)
-    || text.match(/(?:смену|смена)\\s+(?:переименуй|назови)\\s+(?:в|на)\\s+(.+?)\\s*$/i);
-  if(renameMatch){
-    const newName=renameMatch[1].replace(/[.!?]+$/,"").trim();
-    if(newName){
-      let targetDate=new Date(selectedDate+"T00:00:00");
-      if(/завтра/i.test(text))targetDate=new Date(today.getTime()+86400000);
-      else if(/послезавтра/i.test(text))targetDate=new Date(today.getTime()+2*86400000);
-      else{
-        const dayMap={"воскресенье":0,"понедельник":1,"вторник":2,"среду":3,"среда":3,"четверг":4,"пятницу":5,"пятница":5,"субботу":6,"суббота":6};
-        const dayName=Object.keys(dayMap).find(day=>text.toLocaleLowerCase("ru-RU").includes(day));
-        if(dayName){const delta=(dayMap[dayName]-today.getDay()+7)%7||7;targetDate=new Date(today);targetDate.setDate(today.getDate()+delta);}
-      }
-      const targetISO=iso(targetDate);
-      let targetShift=data.shifts.find(s=>s.date===targetISO);
-      if(!targetShift && data.shifts.length===1)targetShift=data.shifts[0];
-      if(targetShift){targetShift.name=newName;changed=true;}
-      else message("Не нашёл смену на выбранную дату. Открой её день в календаре и повтори команду, например: «Переименуй смену на Саша кофешоп».","assistant");
-    }
-  }
-  // Резервный разбор смены, если сервер вернул только текстовый ответ.
-  if(/смена/i.test(text)){
-   const m=text.match(/с\s*(\d{1,2})(?::(\d{2}))?\s*(?:до|[-–—])\s*(\d{1,2})(?::(\d{2}))?/i);
-   if(m){
-    let shiftDate=new Date(today);
-    if(/послезавтра/i.test(text))shiftDate.setDate(shiftDate.getDate()+2);
-    else if(/завтра/i.test(text))shiftDate.setDate(shiftDate.getDate()+1);
-    else{
-     const dayMap={"воскресенье":0,"понедельник":1,"вторник":2,"среду":3,"среда":3,"четверг":4,"пятницу":5,"пятница":5,"субботу":6,"суббота":6};
-     const dayName=Object.keys(dayMap).find(day=>text.toLocaleLowerCase("ru-RU").includes(day));
-     if(dayName){const delta=(dayMap[dayName]-today.getDay()+7)%7||7;shiftDate.setDate(shiftDate.getDate()+delta);}
-     else shiftDate=new Date(selectedDate+"T00:00:00");
-    }
-    const startTime=String(m[1]).padStart(2,"0")+":"+(m[2]||"00");
-    const endTime=String(m[3]).padStart(2,"0")+":"+(m[4]||"00");
-    const startMinutes=Number(m[1])*60+Number(m[2]||0),endMinutes=Number(m[3])*60+Number(m[4]||0);
-    const hours=Math.max(0,(endMinutes-startMinutes)/60);
-    const shiftISO=iso(shiftDate);
-    const alreadyAdded=data.shifts.some(s=>s.date===shiftISO&&s.startTime===startTime&&s.endTime===endTime);
-    if(!alreadyAdded){data.shifts.push({id:Date.now()+Math.random(),name:"Рабочая смена",date:shiftISO,startTime,endTime,hours,rate:200,pay:Math.round(hours*200)});changed=true;}
+   if(action.type==="add_deposit"){
+    const amount=Number(action.amount);
+    if(amount>0){data.goal.saved=Math.max(0,Number(data.goal.saved)||0)+amount;changed=true;}
+   }
+   if(action.type==="update_goal"){
+    if(action.name!==undefined)data.goal.name=String(action.name);
+    if(action.amount!==undefined)data.goal.amount=Math.max(1,Number(action.amount)||1);
+    if(action.date!==undefined)data.goal.date=String(action.date);
+    if(action.savePerShift!==undefined)data.goal.savePerShift=Math.max(0,Number(action.savePerShift)||0);
+    changed=true;
    }
   }
   if(changed){persist();renderAll();message("Готово, изменения внесены в календарь.","assistant")}
