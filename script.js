@@ -42,16 +42,16 @@ $("#chatForm").addEventListener("submit",async e=>{
     if(item){if(action.title)item[action.kind==="shift"?"name":"text"]=action.title;if(action.date)item.date=action.date;if(action.time!==undefined)item[action.kind==="shift"?"startTime":"time"]=action.time;if(action.end_time&&action.kind==="shift"){item.endTime=action.end_time;const [a,b]=[item.startTime,item.endTime].map(t=>{const [h,m]=String(t).split(":").map(Number);return h*60+m});item.hours=Math.max(0,(b-a)/60);item.pay=Math.round(item.hours*(item.rate||200));}changed=true;}
    }
   }
-  // Резервный разбор смены: если ИИ ответил текстом, но не вернул actions.
-  if(!changed && /\\bсмена\\b/i.test(text)){
-   const m=text.match(/с\\s*(\\d{1,2})(?::(\\d{2}))?\\s*(?:до|[-–—])\\s*(\\d{1,2})(?::(\\d{2}))?/i);
+  // Резервный разбор смены, если сервер вернул только текстовый ответ.
+  if(!changed && /\bсмена\b/i.test(text)){
+   const m=text.match(/с\s*(\d{1,2})(?::(\d{2}))?\s*(?:до|[-–—])\s*(\d{1,2})(?::(\d{2}))?/i);
    if(m){
     let shiftDate=new Date(today);
     if(/послезавтра/i.test(text))shiftDate.setDate(shiftDate.getDate()+2);
     else if(/завтра/i.test(text))shiftDate.setDate(shiftDate.getDate()+1);
     else{
      const dayMap={"воскресенье":0,"понедельник":1,"вторник":2,"среду":3,"среда":3,"четверг":4,"пятницу":5,"пятница":5,"субботу":6,"суббота":6};
-     const dayName=Object.keys(dayMap).find(day=>new RegExp("\\\\b"+day+"\\\\b","i").test(text));
+     const dayName=Object.keys(dayMap).find(day=>new RegExp("\\b"+day+"\\b","i").test(text));
      if(dayName){const delta=(dayMap[dayName]-today.getDay()+7)%7||7;shiftDate.setDate(shiftDate.getDate()+delta);}
      else shiftDate=new Date(selectedDate+"T00:00:00");
     }
