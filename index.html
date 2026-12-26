@@ -25,7 +25,7 @@
       <header class="topbar">
         <button class="menu-toggle" id="menuToggle" aria-label="Открыть меню"><span></span><span></span></button>
         <div class="top-brand"><span class="brand-mark">s.</span> softday</div>
-        <div class="top-date" id="topDate"></div><button class="avatar" title="Твоё пространство">♡</button>
+        <div class="top-date" id="topDate"></div>
       </header>
       <section class="page active" id="page-calendar">
         <div class="welcome-row"><div><h1>Календарь</h1></div></div>
@@ -55,7 +55,7 @@
       </section>
       <section class="page" id="page-today">
         <div class="page-intro"><h1>Мои дела<span class="pink-dot">.</span></h1></div>
-        <section class="panel simple-panel"><div class="panel-heading"><div><h2 id="todayHeading">Маленький список</h2></div><span class="soft-pill" id="taskCount">0 дел</span></div><div id="allTasks" class="all-tasks"></div><form id="todayForm" class="quick-add timed-add"><input id="todayInput" placeholder="Что ещё нужно сделать?" maxlength="90" aria-label="Новое дело"><label class="time-field"><span>Начало</span><input id="todayTime" type="time" aria-label="Время начала события"></label><button type="submit">+</button></form></section>
+        <section class="panel simple-panel"><div class="panel-heading"><div><h2 id="todayHeading">Задачи</h2></div><span class="soft-pill" id="taskCount">0 дел</span></div><div id="allTasks" class="all-tasks"></div><form id="todayForm" class="quick-add timed-add"><input id="todayInput" placeholder="Что ещё нужно сделать?" maxlength="90" aria-label="Новое дело"><label class="time-field"><span>Начало</span><input id="todayTime" type="time" aria-label="Время начала события"></label><button type="submit">+</button></form></section>
       </section>
       <section class="page" id="page-school">
         <div class="page-intro"><h1>Учёба<span class="pink-dot">.</span></h1></div>
@@ -75,8 +75,8 @@
       </section>
       <section class="page" id="page-savings">
         <div class="page-intro"><h1>Копилка<span class="pink-dot">.</span></h1></div>
-        <div class="savings-grid"><section class="panel savings-main"><h2 id="goalTitle">Большая мечта ♡</h2><div class="money-line"><strong id="savedBig">0 ₽</strong><span>из <span id="goalBig">100 000 ₽</span></span></div><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div class="progress-foot"><span id="progressText">0% накоплено</span><span id="leftText">Осталось 100 000 ₽</span></div><div class="saving-plan"><div><span>Откладывать в неделю</span><strong id="weeklySave">—</strong></div><div><span>Смен в неделю примерно</span><strong id="weeklyShifts">—</strong></div></div></section>
-          <section class="panel goal-settings"><h2>Под твой темп</h2><label>Название цели<input id="goalName" value="Большая мечта ♡" maxlength="50"></label><label>Сколько нужно, ₽<input id="goalAmount" type="number" min="1" value="100000"></label><label>Уже накоплено, ₽<input id="savedAmount" type="number" min="0" value="22000"></label><label>Хочу накопить к дате<input id="goalDate" type="date"></label><label>Могу откладывать от смены, ₽<input id="savePerShift" type="number" min="0" value="250"></label><button id="saveSettings" class="primary-button">Пересчитать план</button></section></div>
+        <div class="savings-grid"><section class="panel savings-main"><h2 id="goalTitle">Цель накоплений</h2><div class="money-line"><strong id="savedBig">0 ₽</strong><span>из <span id="goalBig">100 000 ₽</span></span></div><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div class="progress-foot"><span id="progressText">0% накоплено</span><span id="leftText">Осталось 100 000 ₽</span></div><div class="saving-plan"><div><span>Откладывать в неделю</span><strong id="weeklySave">—</strong></div><div><span>Смен в неделю примерно</span><strong id="weeklyShifts">—</strong></div></div></section>
+          <section class="panel goal-settings"><h2>Параметры цели</h2><label>Название цели<input id="goalName" value="Цель накоплений" maxlength="50"></label><label>Сколько нужно, ₽<input id="goalAmount" type="number" min="1" value="100000"></label><label>Уже накоплено, ₽<input id="savedAmount" type="number" min="0" value="22000"></label><label>Хочу накопить к дате<input id="goalDate" type="date"></label><label>Могу откладывать от смены, ₽<input id="savePerShift" type="number" min="0" value="250"></label><button id="saveSettings" class="primary-button">Пересчитать план</button></section></div>
         <section class="panel add-money-panel"><div><h2>Добавить в копилку</h2></div><form id="depositForm" class="quick-add"><input id="depositInput" type="number" min="1" placeholder="Сумма, ₽" aria-label="Сумма пополнения" required><button type="submit">+</button></form></section>
       </section>
       
