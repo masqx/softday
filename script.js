@@ -51,7 +51,7 @@ $("#chatForm").addEventListener("submit",async e=>{
     else if(/завтра/i.test(text))shiftDate.setDate(shiftDate.getDate()+1);
     else{
      const dayMap={"воскресенье":0,"понедельник":1,"вторник":2,"среду":3,"среда":3,"четверг":4,"пятницу":5,"пятница":5,"субботу":6,"суббота":6};
-     const dayName=Object.keys(dayMap).find(day=>new RegExp("\\b"+day+"\\b","i").test(text));
+     const dayName=Object.keys(dayMap).find(day=>text.toLocaleLowerCase("ru-RU").includes(day));
      if(dayName){const delta=(dayMap[dayName]-today.getDay()+7)%7||7;shiftDate.setDate(shiftDate.getDate()+delta);}
      else shiftDate=new Date(selectedDate+"T00:00:00");
     }
