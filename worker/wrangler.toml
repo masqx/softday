@@ -1,0 +1,6 @@
+name = "softday-api"
+main = "worker.js"
+compatibility_date = "2026-12-27"
+
+[vars]
+YANDEX_MODEL = "yandexgpt-5.1"
