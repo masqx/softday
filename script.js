@@ -42,6 +42,27 @@ $("#chatForm").addEventListener("submit",async e=>{
     if(item){if(action.title)item[action.kind==="shift"?"name":"text"]=action.title;if(action.date)item.date=action.date;if(action.time!==undefined)item[action.kind==="shift"?"startTime":"time"]=action.time;if(action.end_time&&action.kind==="shift"){item.endTime=action.end_time;const [a,b]=[item.startTime,item.endTime].map(t=>{const [h,m]=String(t).split(":").map(Number);return h*60+m});item.hours=Math.max(0,(b-a)/60);item.pay=Math.round(item.hours*(item.rate||200));}changed=true;}
    }
   }
+  // Резервный разбор смены: если ИИ ответил текстом, но не вернул actions.
+  if(!changed && /\\bсмена\\b/i.test(text)){
+   const m=text.match(/с\\s*(\\d{1,2})(?::(\\d{2}))?\\s*(?:до|[-–—])\\s*(\\d{1,2})(?::(\\d{2}))?/i);
+   if(m){
+    let shiftDate=new Date(today);
+    if(/послезавтра/i.test(text))shiftDate.setDate(shiftDate.getDate()+2);
+    else if(/завтра/i.test(text))shiftDate.setDate(shiftDate.getDate()+1);
+    else{
+     const dayMap={"воскресенье":0,"понедельник":1,"вторник":2,"среду":3,"среда":3,"четверг":4,"пятницу":5,"пятница":5,"субботу":6,"суббота":6};
+     const dayName=Object.keys(dayMap).find(day=>new RegExp("\\\\b"+day+"\\\\b","i").test(text));
+     if(dayName){const delta=(dayMap[dayName]-today.getDay()+7)%7||7;shiftDate.setDate(shiftDate.getDate()+delta);}
+     else shiftDate=new Date(selectedDate+"T00:00:00");
+    }
+    const startTime=String(m[1]).padStart(2,"0")+":"+(m[2]||"00");
+    const endTime=String(m[3]).padStart(2,"0")+":"+(m[4]||"00");
+    const startMinutes=Number(m[1])*60+Number(m[2]||0),endMinutes=Number(m[3])*60+Number(m[4]||0);
+    const hours=Math.max(0,(endMinutes-startMinutes)/60);
+    data.shifts.push({id:Date.now()+Math.random(),name:"Рабочая смена",date:iso(shiftDate),startTime,endTime,hours,rate:200,pay:Math.round(hours*200)});
+    changed=true;
+   }
+  }
   if(changed){persist();renderAll();message("Готово, изменения внесены в календарь.","assistant")}
   else message(result.reply||"Готово.","assistant");
  }catch(err){message("Не удалось связаться с ИИ: "+err.message,"assistant")}
