@@ -72,6 +72,7 @@ export default {
         today: body.today || new Date().toISOString().slice(0, 10),
         selectedDate: body.selectedDate || null,
         events: Array.isArray(body.events) ? body.events.slice(0, 250) : [],
+        goal: body.goal || null,
         history: Array.isArray(body.history) ? body.history.slice(-12) : []
       };
 
