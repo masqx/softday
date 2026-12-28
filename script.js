@@ -12,7 +12,7 @@ function renderAll(){renderCalendar();renderDay();renderSavings();$("#topDate").
 function switchPage(n){$$(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+n));$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===n));closeMenu();window.scrollTo({top:0,behavior:"smooth"})}function closeMenu(){$("#sidebar").classList.remove("open");$("#scrim").classList.remove("show")}
 $$(".nav-item").forEach(b=>b.addEventListener("click",()=>switchPage(b.dataset.page)));$("#menuToggle").addEventListener("click",()=>{$("#sidebar").classList.toggle("open");$("#scrim").classList.toggle("show")});$("#scrim").addEventListener("click",closeMenu);$("#prevMonth").addEventListener("click",()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCalendar()});$("#nextMonth").addEventListener("click",()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCalendar()});$("#askAssistant").addEventListener("click",()=>{switchPage("chat");$("#chatInput").focus()});
 function message(text,who){const w=document.createElement("div");w.className="chat-message "+who;w.innerHTML=`<div class="message-bubble">${safe(text).replace(/\n/g,"<br>")}</div>`;$("#chatMessages").appendChild(w);$("#chatMessages").scrollTop=$("#chatMessages").scrollHeight}
-let chatHistory=[];
+let chatHistory=[];try{chatHistory=JSON.parse(localStorage.getItem("softday-chat-history")||"[]")}catch{chatHistory=[]}
 $("#chatForm").addEventListener("submit",async e=>{
  e.preventDefault();const text=$("#chatInput").value.trim();if(!text)return;
  $("#chatInput").value="";message(text,"user");
@@ -20,7 +20,7 @@ $("#chatForm").addEventListener("submit",async e=>{
  try{
   const response=await fetch("https://softday.mashakomkova2010.workers.dev/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,history:chatHistory.slice(-12),today:iso(today),selectedDate,events:[...data.tasks.map(t=>({id:t.id,type:t.type||"task",title:t.text,date:t.date,time:t.time||null,note:t.note||"",done:!!t.done})),...data.shifts.map(s=>({id:s.id,type:"shift",title:s.name,date:s.date,time:s.startTime||null,end_time:s.endTime||null,hours:s.hours||0,rate:s.rate||200,pay:s.pay||0}))],goal:data.goal})});
   const result=await response.json();if(!response.ok)throw new Error(result.error||"Ошибка сервера");
-  chatHistory.push({role:"user",content:text},{role:"assistant",content:result.reply||"Готово."});
+  chatHistory.push({role:"user",content:text},{role:"assistant",content:result.reply||"Готово."});chatHistory=chatHistory.slice(-24);localStorage.setItem("softday-chat-history",JSON.stringify(chatHistory));
   let changed=false;
   for(const action of (result.actions||[])){
    if(action.type==="add_event"){
@@ -64,7 +64,7 @@ $("#chatForm").addEventListener("submit",async e=>{
     changed=true;
    }
   }
-  if(changed){persist();renderAll();message("Готово, изменения внесены в календарь.","assistant")}
+  if(changed){persist();renderAll();message(result.reply||"Готово, изменения внесены.","assistant")}
   else message(result.reply||"Готово.","assistant");
  }catch(err){message("Не удалось связаться с ИИ: "+err.message,"assistant")}
  finally{send.disabled=false;send.textContent="↑"}
