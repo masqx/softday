@@ -59,8 +59,8 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
     if (request.method === "GET") return json({ status: "ok", service: "SoftDay AI", ai: Boolean(env.OPENAI_API_KEY) });
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
-    if (!env.OPENAI_API_KEY) return json({
-      error: "Не задан секрет OPENAI_API_KEY в настройках Cloudflare Worker."
+    if (!env.YANDEX_API_KEY || !env.YANDEX_FOLDER_ID) return json({
+      error: "В Cloudflare Worker нужны YANDEX_API_KEY (Secret) и YANDEX_FOLDER_ID (Variable)."
     }, 503);
 
     try {
@@ -76,14 +76,16 @@ export default {
         history: Array.isArray(body.history) ? body.history.slice(-12) : []
       };
 
-      const completion = await fetch("https://api.openai.com/v1/chat/completions", {
+      const completion = await fetch("https://ai.api.cloud.yandex.net/v1/chat/completions", {
         method: "POST",
         headers: {
-          "Authorization": `Bearer ${env.OPENAI_API_KEY}`,
-          "Content-Type": "application/json"
+          "Authorization": `Api-Key ${env.YANDEX_API_KEY}`,
+          "Content-Type": "application/json",
+          "x-project": env.YANDEX_FOLDER_ID,
+          "OpenAI-Project": env.YANDEX_FOLDER_ID
         },
         body: JSON.stringify({
-          model: env.OPENAI_MODEL || "gpt-4.1-mini",
+          model: `gpt://${env.YANDEX_FOLDER_ID}/qwen4-35b-a3b`,
           temperature: 0.2,
           response_format: { type: "json_object" },
           messages: [
@@ -99,7 +101,7 @@ export default {
 
       const raw = await completion.json();
       if (!completion.ok) {
-        const detail = raw?.error?.message || "OpenAI API вернул ошибку.";
+        const detail = raw?.error?.message || "Yandex AI Studio вернул ошибку.";
         return json({ error: "Ошибка ИИ: " + detail }, 502);
       }
 
