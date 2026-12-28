@@ -57,7 +57,7 @@ const SYSTEM_PROMPT = `
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
-    if (request.method === "GET") return json({ status: "ok", service: "SoftDay AI", ai: Boolean(env.OPENAI_API_KEY) });
+    if (request.method === "GET") return json({ status: "ok", service: "SoftDay AI", ai: Boolean(env.YANDEX_API_KEY && env.YANDEX_FOLDER_ID) });
     if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
     if (!env.YANDEX_API_KEY || !env.YANDEX_FOLDER_ID) return json({
       error: "В Cloudflare Worker нужны YANDEX_API_KEY (Secret) и YANDEX_FOLDER_ID (Variable)."
